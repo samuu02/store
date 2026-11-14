@@ -1,9 +1,9 @@
 ![Pokemon Store](doc/img/banner.jpg)
 
 
-**Pokémon Store** es una aplicación que estamos desarrollando como proyecto de la asignatura de Entorno Servidor de segundo curso del Ciclo Formativo de Grado Superior de Desarrollo de Aplicaciones Web (DAW).
+**Pokémon Store** es una aplicación desarrollada como proyecto de la asignatura de Desarrollo Web en Entorno Servidor, del segundo curso del Ciclo Formativo de Grado Superior de Desarrollo de Aplicaciones Web (DAW).
 
-A través de este proyecto ponemos en práctica los conocimientos adquiridos durante el curso, trabajando en el desarrollo de una aplicación y aplicando diferentes conceptos relacionados con la programación, la arquitectura de software y la organización del código.
+El proyecto pone en práctica los conocimientos adquiridos durante el curso: el desarrollo de una aplicación con Spring Boot, la arquitectura de software y la organización del código.
 
 **Versión:** 1.0.0
 
@@ -17,29 +17,47 @@ A través de este proyecto ponemos en práctica los conocimientos adquiridos dur
 
 ## Sobre el proyecto
 
-El desarrollo de Pokémon Store nos permite trabajar con una aplicación organizada mediante **Clean Architecture** y **Vertical Slicing**.
+Pokémon Store está organizada mediante **Clean Architecture** y **Vertical Slicing**.
 
-Hemos comenzado organizando el código en dos slices:
+El código se divide en dos slices:
 
-- **`pokemon`:** agrupa los elementos relacionados con la funcionalidad de los Pokémon.
+- **`pokemon`:** agrupa los elementos relacionados con la gestión de los Pokémon.
 - **`common`:** contiene los elementos compartidos por las diferentes partes de la aplicación.
 
-Esta organización nos permite desarrollar el proyecto de forma progresiva, incorporando los conceptos que vamos aprendiendo y aplicándolos directamente sobre el código.
+Esta organización permite desarrollar el proyecto de forma progresiva, incorporando nuevas funcionalidades sin modificar el código existente.
 
 ## Funcionalidades
 
-La aplicación cuenta con la gestión de Pokemon mediante los cuatro métodos HTTP:
+La aplicación permite gestionar un catálogo de Pokémon mediante los cuatro métodos HTTP:
 
-| Método HTTP | Operación |
-|---|---|
-| GET | Consultar todos los Pokémon |
-| POST | Crear un Pokémon |
-| PUT | Modificar un Pokémon |
-| DELETE | Eliminar un Pokémon |
+| Método HTTP | Ruta | Operación |
+|---|---|---|
+| GET | `/pokemons` | Consultar todos los Pokémon |
+| POST | `/pokemons` | Crear un Pokémon |
+| PUT | `/pokemons/{id}` | Modificar un Pokémon |
+| DELETE | `/pokemons/{id}` | Eliminar un Pokémon |
+
+Además, incluye:
+
+- **Validación de datos** en la creación y modificación, con una validación personalizada para el nombre.
+
+- **Manejo global de errores**, que devuelve el código HTTP adecuado en cada caso (400, 404 y 500).
+
+## Ejecución rápida
+
+Requisitos: Java 17 o superior y Maven.
+
+```bash
+mvn spring-boot:run
+```
+
+Una vez iniciada, la aplicación está disponible en `http://localhost:8080/pokemons`.
+
+Más detalles en Ejecución y pruebas y en el Manual de usuario.
 
 ## Documentación
 
-En la carpeta [`doc/`](doc/) se encuentra la documentación del proyecto, donde explicamos su contexto, diseño, arquitectura, implementación y otros aspectos relacionados con el desarrollo.
+La carpeta [`doc/`](doc/) recoge la documentación del proyecto, donde se explica su contexto, diseño, arquitectura, implementación y otros aspectos relacionados con el desarrollo.
 
 | Apartado | Documento |
 |---|---|

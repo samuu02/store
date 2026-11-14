@@ -34,10 +34,10 @@ Desde este formulario podemos introducir los datos necesarios para registrar un 
 
 La modificación de un Pokémon se realiza mediante una petición HTTP `PUT`.
 
-Para ello, podemos utilizar el comando `curl` desde una terminal. Por ejemplo, el siguiente comando modifica el Pokémon con identificador `5`:
+Para ello, podemos utilizar el comando `curl` desde una terminal. Por ejemplo, el siguiente comando modifica el Pokémon con identificador `1`:
 
 ```bash
-curl -i -X PUT http://localhost:8080/pokemons/5 \
+curl -i -X PUT http://localhost:8080/pokemons/1 \
 -H "Content-Type: application/json" \
 -d '{"nombre":"Pikachu","tipo":"Electrico","foto":"nueva.jpg","precio":25}'
 ```

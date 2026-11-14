@@ -10,6 +10,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+import es.etg.daw.dawes.store.pokemon.domain.error.PokemonNotFoundException;
+
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -52,6 +54,16 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.BAD_REQUEST)
                 .contentType(MediaType.TEXT_HTML)
                 .body(html.toString());
+    }
+
+    @ExceptionHandler(PokemonNotFoundException.class)
+    public ResponseEntity<String> notFoundHandler(PokemonNotFoundException ex) {
+        CustomResponse cr = new CustomResponse(LocalDateTime.now(), HttpStatus.NOT_FOUND, ex.getMessage());
+        String html = buildErrorHtml(cr, "Pokémon no encontrado");
+        return ResponseEntity
+            .status(cr.getStatus())
+            .contentType(MediaType.TEXT_HTML)
+            .body(html);
     }
 
     @ExceptionHandler(Exception.class)
