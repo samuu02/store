@@ -8,7 +8,9 @@ Por último, me ha parecido muy importante probar los casos de error y no solo e
 
 ## 8.2. Conclusión de Álvaro Cabrejas Ormeño
 
-Pendiente de completar.
+Con este proyecto he aprendido la importancia de validar los datos que llegan desde la web para asegurar que la información sea correcta antes de procesarla. También he visto lo útil que es gestionar todos los fallos de la aplicación desde un mismo sitio, logrando dar respuestas claras y uniformes al usuario sin repetir lógica en cada parte del programa.
+
+Además, mantener bien separada la parte web de la lógica interna me parece clave para conseguir un proyecto mucho más limpio, ordenado y fácil de ampliar en el futuro.
 
 ## 8.3. Conclusión de Samuel Alonso Álvarez
 
