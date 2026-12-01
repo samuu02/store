@@ -1,117 +1,61 @@
 package es.etg.daw.dawes.store.common.infraestructure.web.error;
 
+
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.validation.FieldError;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import es.etg.daw.dawes.store.pokemon.domain.error.PokemonNotFoundException;
-
-@ControllerAdvice
+@RestControllerAdvice 
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(NullPointerException.class)
-    public ResponseEntity<String> nullPointerHandler(NullPointerException nfe) {
-        String msg = nfe.getMessage() != null ? nfe.getMessage() : "Se ha producido un error de puntero nulo.";
-        CustomResponse cr = new CustomResponse(LocalDateTime.now(), HttpStatus.INTERNAL_SERVER_ERROR, msg);
+    private final MessageSource messageSource;
 
-        String html = buildErrorHtml(cr, "Error interno en el servidor");
-
-        return ResponseEntity
-                .status(cr.getStatus())
-                .contentType(MediaType.TEXT_HTML)
-                .body(html);
+    public GlobalExceptionHandler(MessageSource messageSource) {
+        this.messageSource = messageSource;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<String> handleValidationExceptions(MethodArgumentNotValidException ex) {
-        StringBuilder html = new StringBuilder(256);
-        html.append("<!DOCTYPE html>")
-            .append("<html lang=\"es\"><head><meta charset=\"UTF-8\">")
-            .append("<title>Errores de validación</title></head><body>")
-            .append("<h1>Errores de validación</h1>")
-            .append("<ul>");
+    public ProblemDetail handleValidationExceptions(MethodArgumentNotValidException ex) {
 
-        ex.getBindingResult().getAllErrors().forEach(error -> {
-            String field   = (error instanceof FieldError fe) ? fe.getField() : error.getObjectName();
-            String message = error.getDefaultMessage();
+        Map<String, List<String>> errors = new HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(error ->
+                errors.computeIfAbsent(error.getField(), k -> new ArrayList<>())
+                      .add(error.getDefaultMessage())
+        );
 
-            html.append("<li><strong>")
-                .append(escapeHtml(field))
-                .append("</strong>: ")
-                .append(escapeHtml(message))
-                .append("</li>");
-        });
-
-        html.append("</ul></body></html>");
-
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .contentType(MediaType.TEXT_HTML)
-                .body(html.toString());
+        ProblemDetail pd = buildProblem(ApiError.VALIDATION);
+        pd.setProperty("errors", errors);
+        return pd;
     }
 
-    @ExceptionHandler(PokemonNotFoundException.class)
-    public ResponseEntity<String> notFoundHandler(PokemonNotFoundException ex) {
-        CustomResponse cr = new CustomResponse(LocalDateTime.now(), HttpStatus.NOT_FOUND, ex.getMessage());
-        String html = buildErrorHtml(cr, "Pokémon no encontrado");
-        return ResponseEntity
-            .status(cr.getStatus())
-            .contentType(MediaType.TEXT_HTML)
-            .body(html);
+    @ExceptionHandler(NullPointerException.class)
+    public ProblemDetail nullPointerHandler(NullPointerException nfe) {
+        return buildProblem(ApiError.INTERNAL);
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<String> genericExceptionHandler(Exception ex) {
-        String msg = ex.getMessage() != null ? ex.getMessage() : "Error no esperado en el servidor.";
-        CustomResponse cr = new CustomResponse(LocalDateTime.now(), HttpStatus.INTERNAL_SERVER_ERROR, msg);
-
-        String html = buildErrorHtml(cr, "Error inesperado");
-
-        return ResponseEntity
-                .status(cr.getStatus())
-                .contentType(MediaType.TEXT_HTML)
-                .body(html);
+    public ProblemDetail handleGenericException(Exception ex) {
+        return buildProblem(ApiError.GENERIC);
     }
 
-    private String buildErrorHtml(CustomResponse cr, String title) {
-        return """
-                <!DOCTYPE html>
-                <html lang="es">
-                <head>
-                    <meta charset="UTF-8">
-                    <title>%s</title>
-                </head>
-                <body>
-                    <div class="card">
-                        <h1>Se ha producido un error</h1>
-                        <dl>
-                            <dt>Fecha</dt>   <dd>%s</dd>
-                            <dt>Código</dt>  <dd>%s - %s</dd>
-                            <dt>Mensaje</dt> <dd>%s</dd>
-                        </dl>
-                    </div>
-                </body>
-                </html>
-                """.formatted(
-                        escapeHtml(title),
-                        escapeHtml(String.valueOf(cr.getDate())),
-                        cr.getStatus().value(),
-                        escapeHtml(cr.getStatus().getReasonPhrase()),
-                        escapeHtml(cr.getMessage()));
+    private ProblemDetail buildProblem(ApiError error) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
+                error.getStatus(), getMessage(error.getDetailKey()));
+        pd.setTitle(getMessage(error.getTitleKey()));
+        pd.setProperty("timestamp", LocalDateTime.now());
+        return pd;
     }
 
-    private String escapeHtml(String s) {
-        if (s == null) return "";
-        return s.replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("\"", "&quot;")
-                .replace("'", "&#39;");
+    private String getMessage(String key) {
+        return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
     }
 }
